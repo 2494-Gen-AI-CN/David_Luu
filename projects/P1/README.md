@@ -1,117 +1,138 @@
 # Early Detection of Network Intrusions Using Neural Networks
 
-## Project overview
+## 1. Problem Statement
 
-This project investigates whether a neural network can classify network traffic as **BENIGN** or **DDoS** using network-flow characteristics. The motivation is that identifying malicious traffic sooner can help security operations and incident-response teams investigate and respond to attacks more quickly.
+Traditional Intrusion Detection Systems (IDS) may require multiple network observations before identifying malicious activity. This can delay security alerts and give attackers more time to compromise network infrastructure.
 
-The research question is:
+This project investigates the use of **Neural Networks to classify network traffic as BENIGN or DDoS (Distributed Denial of Service)** based on network flow characteristics.
 
-> Can a neural network identify a cyber attack using only the first few observations of network activity, reducing the time required to detect an attack?
+The primary goal is to explore whether neural networks can accurately identify malicious network traffic and contribute to reducing Mean Time to Detect (MTTD) cybersecurity incidents.
 
-The notebook evaluates binary classification performance. It does **not** directly measure elapsed detection time or Mean Time To Detect (MTTD), so its results should be interpreted as classification results rather than proof of a reduction in MTTD.
+**Intended users:**
+- Security Operations Center (SOC) analysts
+- Network security administrators
+- Cybersecurity incident response teams
+- Organizations monitoring network infrastructure
 
-## Dataset
+## 2. Dataset
 
-The notebook loads its data from a Google Sheets CSV export:
+This project uses a network intrusion detection dataset containing benign network traffic and simulated DDoS attack traffic.
 
-- [Open the dataset (Google Sheets)](https://docs.google.com/spreadsheets/d/1kcK00q1Zr9xNr4wi9lwcELVwYh-A3j5vKOboRGGwPpQ/edit)
-- [CSV export used by the notebook](https://docs.google.com/spreadsheets/d/1kcK00q1Zr9xNr4wi9lwcELVwYh-A3j5vKOboRGGwPpQ/export?format=csv)
+**Dataset:** [Access the Network Traffic Dataset (Google Sheets)](https://docs.google.com/spreadsheets/d/1kcK00q1Zr9xNr4wi9lwcELVwYh-A3j5vKOboRGGwPpQ/edit)
 
-The notebook reads up to the first **20,000 records** and selects the following columns:
+**Dataset characteristics:**
+- Total cleaned records: 220,639
+- Classification type: Binary classification
+- Benign traffic label: `BENIGN`
+- Attack traffic label: `DDoS`
 
-- `Timestamp`
-- `Flow Duration`
-- `Total Fwd Packets`
-- `Total Backward Packets`
-- `Flow Bytes/s`
-- `Flow Packets/s`
-- `Packet Length Mean`
-- `Label`
+**Selected network features:**
+- Flow Duration
+- Total Forward Packets
+- Total Backward Packets
+- Flow Bytes/s
+- Flow Packets/s
+- Packet Length Mean
 
-The target label is reduced to two classes: `BENIGN` and `DDoS`. After duplicate removal and filtering invalid or missing values, the notebook reports **18,989 rows** in the cleaned dataset. The train, validation, and test sets contain 13,291, 2,849, and 2,849 rows respectively.
+The dataset is cleaned by removing duplicates, handling missing values, converting numerical features, and removing infinite values.
 
-## Models and methodology
+## 3. How to Run the Notebook
 
-Two feed-forward neural-network classifiers are trained and compared.
+The notebook is designed to run in **Google Colab**.
 
-### Original model
+1. Download or clone this repository.
+2. Open [Google Colab](https://colab.research.google.com/).
+3. Upload `Project_1.ipynb` to Google Colab.
+4. Ensure the Google Sheets dataset is accessible.
+5. Select a runtime (CPU or GPU).
+6. Execute the notebook cells sequentially using **Runtime → Run all**.
+7. Wait for the preprocessing, model training, and evaluation stages to finish.
 
-- Dense layer: 32 units, ReLU
-- Dropout: 0.2
-- Dense layer: 16 units, ReLU
-- Output: 1 unit, sigmoid
-
-### Improved model
-
-- Dense layer: 64 units, ReLU
-- Batch normalization
-- Dropout: 0.3
-- Dense layer: 32 units, ReLU
-- Batch normalization
-- Dropout: 0.2
-- Output: 1 unit, sigmoid
-
-Both models use the Adam optimizer, binary cross-entropy loss, 10 training epochs, a batch size of 64, and class weights to help address class imbalance. The notebook uses a stratified train/validation/test split and fits `StandardScaler` on the training data before transforming the validation and test data.
-
-## Results
-
-The following values are the test-set metrics printed by the executed notebook. Precision, recall, and F1-score are reported for the positive class (`DDoS`).
-
-| Test metric | Original model | Improved model |
-|---|---:|---:|
-| Accuracy | 98.95% | 99.47% |
-| Precision | 100.00% | 98.11% |
-| Recall | 82.14% | 92.86% |
-| F1-score | 90.20% | 95.41% |
-
-The improved model achieved higher test accuracy, recall, and F1-score. Its recall increased from 82.14% to 92.86%, meaning it identified a larger proportion of the DDoS examples in the test set. Its precision was slightly lower than the original model's.
-
-These metrics describe classification performance on the notebook's held-out test set. They do not establish how many seconds or minutes earlier an attack would be detected in a live network.
-
-## How to run the notebook
-
-The notebook is designed for **Google Colab**.
-
-1. Open `Project_1.ipynb` in [Google Colab](https://colab.research.google.com/) or run it in a Jupyter environment configured with the required packages.
-2. Ensure the Google Sheets dataset is accessible and that the runtime has internet access to download its CSV export.
-3. Run the notebook cells from top to bottom. The notebook imports the dataset, cleans and preprocesses the data, creates stratified splits, trains both models, and evaluates their test-set performance.
-4. The notebook includes a Google Drive mount step for Colab. If prompted, authorize access; the dataset itself is read from the Google Sheets CSV link.
-5. The improved model is saved at the end as `improved_network_intrusion_model.keras`. Download or copy this file into the project folder if it is being submitted with the project.
-
-### Main Python dependencies
-
-The notebook uses:
-
-- Python 3
+**Required Python libraries:**
 - pandas
-- NumPy
+- numpy
+- tensorflow
 - scikit-learn
-- TensorFlow / Keras
-- Matplotlib
-- Seaborn
+- matplotlib
+- seaborn
 
-If running locally, install the packages with:
+The notebook loads the dataset directly from Google Sheets, so downloading the CSV separately is not required.
 
-```bash
-pip install pandas numpy scikit-learn tensorflow matplotlib seaborn
-```
+## 4. Neural Network Architectures
 
-## Project files
+Two Multi-Layer Perceptron (MLP) architectures are implemented and compared.
 
-The hand-in folder is expected to contain:
+**Original Neural Network**
+- Input: 6 network traffic features
+- Dense layer: 32 neurons (ReLU)
+- Dropout: 20%
+- Dense layer: 16 neurons (ReLU)
+- Output: 1 neuron (Sigmoid)
 
-```text
-projects/P1/
-├── Project_1.ipynb
-├── README.md
-└── improved_network_intrusion_model.keras
-```
+**Improved Neural Network**
+- Input: 6 network traffic features
+- Dense layer: 64 neurons (ReLU)
+- Batch Normalization
+- Dropout: 30%
+- Dense layer: 32 neurons (ReLU)
+- Batch Normalization
+- Dropout: 20%
+- Output: 1 neuron (Sigmoid)
 
-Include the `.keras` file if its size meets the course hand-in requirement.
+Both models use:
+- Adam optimizer
+- Binary Cross-Entropy loss
+- 10 training epochs
+- Batch size of 64
+- Stratified training, validation, and testing splits
+- StandardScaler for feature normalization
 
-## Limitations and future work
+## 5. Experimental Results
 
-- The experiment uses a selected subset of up to 20,000 records and only the `BENIGN` and `DDoS` labels.
-- The evaluation is based on a static train/validation/test split; it is not a live network deployment.
-- MTTD is discussed as motivation, but actual detection latency is not measured. A future experiment could preserve event timestamps, simulate streaming observations, define an alert threshold, and measure elapsed time from attack onset to the first correct alert.
-- The results should be validated on additional data and traffic conditions before considering operational use.
+The models are evaluated using Accuracy, Precision, Recall, and F1-Score on the test dataset.
+
+| Evaluation Metric | Original Model | Improved Model |
+|:---|:---:|:---:|
+| Accuracy | 99.65% | **99.71%** |
+| Precision | 99.63% | **99.73%** |
+| Recall | 99.77% | 99.77% |
+| F1-Score | 99.70% | **99.75%** |
+
+### Results Analysis
+
+The improved neural network achieved slightly better performance across most evaluation metrics.
+
+In particular:
+- Accuracy increased from 99.65% to 99.71%.
+- Precision increased from 99.63% to 99.73%.
+- Recall remained at 99.77%.
+- F1-Score increased from 99.70% to 99.75%.
+
+These results suggest that adding Batch Normalization and adjusting the network architecture can improve DDoS traffic classification performance.
+
+## 6. Limitations and Future Improvements
+
+Although the models achieved high classification performance, there are several limitations.
+
+**Dataset limitations:**
+- The dataset contains a temporal ordering bias, with benign traffic appearing before DDoS traffic.
+- Stratified splitting distributes both classes across training, validation, and testing sets, but does not preserve a strictly chronological evaluation.
+
+**Early detection limitations:**
+- The current models classify completed network flow records.
+- Actual detection time during an ongoing network attack was not directly measured.
+- Therefore, high classification accuracy does not necessarily demonstrate faster MTTD.
+
+**Future improvements:**
+- Implement Recurrent Neural Networks (RNNs) or Long Short-Term Memory (LSTM) networks.
+- Evaluate detection using real-time network traffic streams.
+- Measure actual detection latency and MTTD.
+- Test the models using additional network intrusion datasets.
+
+## 7. Conclusion
+
+This project demonstrates that neural networks can effectively distinguish benign network traffic from DDoS attacks using structured network flow characteristics.
+
+The improved model achieved **99.71% test accuracy and a 99.75% F1-Score**, demonstrating strong classification performance.
+
+Further research involving sequential neural networks and real-time traffic monitoring is needed to establish whether these models can reduce actual cybersecurity incident detection times.
